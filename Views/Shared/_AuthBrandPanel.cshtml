@@ -1,0 +1,28 @@
+@*
+    Left branding column for auth pages.
+    Uses the Barrett Hodgson HQ photo as a cover background with a dark overlay
+    so welcome copy stays readable.
+*@
+@{
+    var title = ViewData["AuthBrandTitle"] as string ?? "BHP Apps Admin Panel";
+    var subtitle = ViewData["AuthBrandSubtitle"] as string
+        ?? "Manage users, access rights, and account controls in one modern workspace.";
+}
+<section class="auth-visual" aria-hidden="true">
+    <div class="auth-visual-bg" style="background-image:url('@Url.Content("~/images/brand/bh-hq-background.jpg")')"></div>
+    <div class="auth-visual-overlay"></div>
+
+    <div class="auth-visual-content">
+        <img src="~/images/brand/bh-icon.png"
+             alt="Barrett Hodgson"
+             class="auth-visual-icon"
+             width="72"
+             height="72" />
+        <h1>@title</h1>
+        <p>@subtitle</p>
+    </div>
+
+    <div class="auth-visual-footer">
+        Barrett Hodgson Pakistan (Pvt) Ltd · Secure admin access
+    </div>
+</section>

@@ -1,0 +1,51 @@
+@model DisclaimerViewModel
+@{
+    ViewData["Title"] = "Disclaimer";
+    Layout = "_AuthLayout";
+    ViewData["AuthBrandTitle"] = "Please review our terms";
+    ViewData["AuthBrandSubtitle"] = "Agree to continue into the BHP Admin workspace.";
+}
+
+<div class="auth-shell">
+    <partial name="_AuthBrandPanel" />
+    <section class="auth-panel">
+        <div class="auth-card wide">
+            <div class="auth-logo">
+                <img src="~/images/brand/bh-icon.png" alt="Barrett Hodgson" class="auth-logo-mark" width="64" height="64" />
+                <div class="auth-logo-text">
+                    <strong>Barrett Hodgson Pakistan</strong>
+                    <span>Legal notice</span>
+                </div>
+            </div>
+            <p class="eyebrow u-text-muted u-mb-2">Legal notice</p>
+            <h1 class="u-mt-0">Disclaimer</h1>
+            <p class="u-mb-4">Welcome, <strong>@Model.EmployeeName</strong></p>
+
+            @if (TempData["Error"] != null)
+            {
+                var discError = TempData["Error"] as string;
+                <div class="alert alert-error"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i><div>@discError</div></div>
+                <div class="u-hidden" data-flash-toast data-type="error" data-title="Unable to continue" data-mode="dialog">@discError</div>
+            }
+
+            <div class="disclaimer-box" tabindex="0">@Model.DisclaimerText</div>
+
+            <div class="btn-row u-mt-6">
+                <form asp-action="BackDisclaimer" method="post">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-secondary btn-block">
+                        <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+                        Back
+                    </button>
+                </form>
+                <form asp-action="AgreeDisclaimer" method="post">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-primary btn-block">
+                        <i class="fa-solid fa-check" aria-hidden="true"></i>
+                        Agree & Continue
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
+</div>

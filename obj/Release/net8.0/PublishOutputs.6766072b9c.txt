@@ -1,0 +1,8 @@
+C:\Users\umairk\source\repos\BH_Admin\BH_Admin\obj\Release\net8.0\PubTmp\Out\BH_Admin.exe
+C:\Users\umairk\source\repos\BH_Admin\BH_Admin\obj\Release\net8.0\PubTmp\Out\appsettings.Development.json
+C:\Users\umairk\source\repos\BH_Admin\BH_Admin\obj\Release\net8.0\PubTmp\Out\appsettings.json
+C:\Users\umairk\source\repos\BH_Admin\BH_Admin\obj\Release\net8.0\PubTmp\Out\BH_Admin.dll
+C:\Users\umairk\source\repos\BH_Admin\BH_Admin\obj\Release\net8.0\PubTmp\Out\BH_Admin.deps.json
+C:\Users\umairk\source\repos\BH_Admin\BH_Admin\obj\Release\net8.0\PubTmp\Out\BH_Admin.runtimeconfig.json
+C:\Users\umairk\source\repos\BH_Admin\BH_Admin\obj\Release\net8.0\PubTmp\Out\BH_Admin.pdb
+C:\Users\umairk\source\repos\BH_Admin\BH_Admin\obj\Release\net8.0\PubTmp\Out\Newtonsoft.Json.dll

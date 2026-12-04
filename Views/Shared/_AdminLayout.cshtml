@@ -1,0 +1,117 @@
+@using BH_Admin.Filters
+@{
+    var admin = Context.Session.GetUser();
+    var initials = "BH";
+    if (admin != null && !string.IsNullOrWhiteSpace(admin.EmployeeName))
+    {
+        var parts = admin.EmployeeName.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        initials = parts.Length >= 2
+            ? $"{parts[0][0]}{parts[^1][0]}"
+            : admin.EmployeeName.Substring(0, Math.Min(2, admin.EmployeeName.Length));
+        initials = initials.ToUpperInvariant();
+    }
+    var current = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - BHP Admin Panel</title>
+    <link rel="icon" type="image/png" href="~/images/brand/bh-icon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/lib/fontawesome/css/all.min.css" />
+    <link rel="stylesheet" href="~/lib/sweetalert2/dist/sweetalert2.min.css" />
+    <link rel="stylesheet" href="~/css/app.css" asp-append-version="true" />
+</head>
+<body class="app-body">
+    <div class="app-overlay" data-overlay aria-hidden="true"></div>
+    <div class="app-shell" data-app-shell>
+        <aside class="app-sidebar" data-sidebar aria-label="Primary">
+            <a class="app-sidebar-brand" asp-controller="Admin" asp-action="Index" title="BHP Admin">
+                <img src="~/images/brand/bh-icon.png"
+                     alt="Barrett Hodgson"
+                     class="brand-logo-icon"
+                     width="40"
+                     height="40" />
+                <div class="brand-text">
+                    <div>BHP Admin</div>
+                    <small class="u-text-muted">Barrett Hodgson Pakistan</small>
+                </div>
+            </a>
+            <ul class="app-nav">
+                <li>
+                    <a asp-controller="Admin" asp-action="Index"
+                       class="@(current == "Index" ? "is-active" : null)"
+                       aria-current="@(current == "Index" ? "page" : null)">
+                        <i class="fa-solid fa-users" aria-hidden="true"></i>
+                        <span>User Management</span>
+                    </a>
+                </li>
+            </ul>
+            <div class="app-sidebar-footer">
+                <form asp-controller="Account" asp-action="Logout" method="post" data-logout-form>
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-secondary btn-block btn-signout" title="Sign out" aria-label="Sign out">
+                        <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>
+                        <span>Sign out</span>
+                    </button>
+                </form>
+            </div>
+        </aside>
+
+        <div class="app-main">
+            <header class="app-topbar">
+                <div class="u-flex u-center u-gap-3 u-wrap" style="flex:1;">
+                    <button type="button" class="icon-btn" data-sidebar-toggle aria-label="Toggle navigation">
+                        <i class="fa-solid fa-bars" aria-hidden="true"></i>
+                    </button>
+                    <div class="topbar-search">
+                        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                        <input type="search" placeholder="Search name or code..." data-user-filter aria-label="Search users" />
+                    </div>
+                </div>
+                <div class="topbar-actions">
+                    <button type="button" class="icon-btn desktop-only" aria-label="Notifications" title="Notifications">
+                        <i class="fa-regular fa-bell" aria-hidden="true"></i>
+                    </button>
+                    <div class="dropdown" data-dropdown>
+                        <button type="button" class="user-chip" data-dropdown-trigger aria-haspopup="true" aria-expanded="false">
+                            <span class="user-avatar" aria-hidden="true">@initials</span>
+                            <span class="user-meta">
+                                <strong>@(admin?.EmployeeName ?? "Admin")</strong>
+                                <span>@(admin?.RoleDesc ?? "Administrator")</span>
+                            </span>
+                            <i class="fa-solid fa-chevron-down u-text-muted" aria-hidden="true"></i>
+                        </button>
+                        <div class="dropdown-menu" role="menu">
+                            <div class="u-text-muted" style="padding:8px 12px;font-size:12px;">
+                                @(admin?.Username)
+                            </div>
+                            <form asp-controller="Account" asp-action="Logout" method="post" data-logout-form>
+                                @Html.AntiForgeryToken()
+                                <button type="submit" role="menuitem">
+                                    <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>
+                                    Sign out
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <main class="app-content">
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+
+    <div class="toast-host" data-toast-host aria-live="polite"></div>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/sweetalert2/dist/sweetalert2.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

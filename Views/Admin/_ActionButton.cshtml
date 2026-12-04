@@ -1,0 +1,23 @@
+@model AdminActionRequest
+@{
+    var map = new Dictionary<string, (string Title, string Message, string Label, string Icon, string Css)>(StringComparer.OrdinalIgnoreCase)
+    {
+        ["CA"] = ("Confirm account?", "This will mark the selected user account as confirmed.", "Confirm", "fa-user-check", "btn-soft-confirm"),
+        ["AA"] = ("Activate account?", "The user will be able to sign in once activated.", "Activate", "fa-toggle-on", "btn-soft-activate"),
+        ["DA"] = ("De-activate account?", "The user will lose access until activated again.", "De-activate", "fa-toggle-off", "btn-soft-deactivate"),
+        ["RP"] = ("Reset password?", "The account password will be reset to the default password.", "Reset Password", "fa-key", "btn-soft-reset"),
+        ["RU"] = ("Remove account?", "This is permanent and cannot be undone. Proceed only if you are sure.", "Remove Account", "fa-trash", "btn-soft-remove")
+    };
+    var info = map[Model.ActionOf];
+}
+<form asp-action="RunAction" method="post" onsubmit="return confirmAdminAction(this, '@info.Title', '@info.Message', '@Model.ActionOf')">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="Code" />
+    <input type="hidden" asp-for="Username" />
+    <input type="hidden" asp-for="UserType" />
+    <input type="hidden" asp-for="ActionOf" />
+    <button type="submit" class="btn @info.Css btn-block">
+        <i class="fa-solid @info.Icon" aria-hidden="true"></i>
+        @info.Label
+    </button>
+</form>

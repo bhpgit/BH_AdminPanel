@@ -1,0 +1,107 @@
+@model MenuAccessViewModel
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Menu Access";
+    ViewData["ShowBack"] = true;
+}
+
+<div class="page-header">
+    <div>
+        <ul class="breadcrumb" aria-label="Breadcrumb">
+            <li><a asp-action="Index" asp-route-code="@Model.TargetEmployeeCode">User Management</a></li>
+            <li class="current">Menu Access</li>
+        </ul>
+        <h1>Menu Access</h1>
+        <p class="u-mb-0">Toggle a menu to enable or disable access — changes save automatically.</p>
+    </div>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(Model.Message))
+{
+    <div class="alert @(Model.IsError ? "alert-error" : "alert-success")">
+        <i class="fa-solid @(Model.IsError ? "fa-triangle-exclamation" : "fa-circle-check")" aria-hidden="true"></i>
+        <div>@Model.Message</div>
+    </div>
+    <div class="u-hidden" data-flash-toast data-type="@(Model.IsError ? "error" : "success")" data-title="@(Model.IsError ? "Menu update failed" : "Menu access updated")" data-mode="@(Model.IsError ? "dialog" : "toast")">@Model.Message</div>
+}
+
+<div class="card u-mb-4">
+    <div class="profile-strip">
+        <div class="avatar-lg" aria-hidden="true"><i class="fa-solid fa-user"></i></div>
+        <div>
+            <h2 class="u-mb-2">@Model.TargetTitle</h2>
+            <div class="meta-grid">
+                <div class="meta-item"><span class="label">Code</span><span class="value">@Model.TargetEmployeeCode</span></div>
+                <div class="meta-item"><span class="label">Email</span><span class="value">@Model.TargetUsername</span></div>
+                <div class="meta-item"><span class="label">Employee ID</span><span class="value">@Model.TargetEmployeeId</span></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<form asp-action="SaveMenus" method="post" data-menu-access-form>
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="TargetEmployeeId" />
+    <input type="hidden" asp-for="TargetEmployeeCode" />
+    <input type="hidden" asp-for="TargetUsername" />
+    <input type="hidden" asp-for="TargetTitle" />
+
+    <div class="card">
+        <div class="card-header">
+            <div>
+                <h2 class="card-title">Menus</h2>
+                <p class="card-subtitle">Toggle on/off to update menu access instantly</p>
+            </div>
+            <span class="u-text-muted" data-menu-save-status aria-live="polite"></span>
+        </div>
+
+        @if (Model.Menus == null || Model.Menus.Count == 0)
+        {
+            <div class="empty-state">
+                <div class="empty-icon"><i class="fa-regular fa-folder-open" aria-hidden="true"></i></div>
+                <h3>No menus found</h3>
+                <p>There are no menu items available for this user right now.</p>
+            </div>
+        }
+        else
+        {
+            <ul class="menu-access-list">
+                @for (var i = 0; i < Model.Menus.Count; i++)
+                {
+                    var enabled = Model.Menus[i].IsEnable == "1";
+                    var menuName = Model.Menus[i].MenuDesc;
+                    <li>
+                        <input type="hidden" name="Menus[@i].MenuId" value="@Model.Menus[i].MenuId" />
+                        <input type="hidden" name="Menus[@i].MenuDesc" value="@menuName" />
+                        <input type="hidden" name="Menus[@i].MenuIcon" value="@Model.Menus[i].MenuIcon" />
+                        <input type="hidden" name="Menus[@i].IsVisible" value="@Model.Menus[i].IsVisible" />
+                        <input type="hidden"
+                               name="Menus[@i].IsEnable"
+                               value="@(enabled ? "1" : "0")"
+                               data-isenable-value />
+
+                        <label class="menu-access-check">
+                            <input type="checkbox"
+                                   value="1"
+                                   data-menu-toggle
+                                   data-menu-name="@menuName"
+                                   @(enabled ? "checked" : null) />
+                            <span class="menu-access-name">@menuName</span>
+                        </label>
+                    </li>
+                }
+            </ul>
+        }
+    </div>
+
+    <div class="btn-row u-mt-4">
+        <a class="btn btn-secondary" asp-action="Index" asp-route-code="@Model.TargetEmployeeCode">
+            <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+            Back
+        </a>
+        <button type="submit" class="btn btn-primary" data-menu-save-btn>
+            <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
+            Save Access
+        </button>
+    </div>
+</form>

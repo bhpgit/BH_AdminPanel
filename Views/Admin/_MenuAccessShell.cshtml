@@ -1,0 +1,213 @@
+@model MenuAccessViewModel
+@{
+    var step = (Model.Step ?? "apps").ToLowerInvariant();
+}
+
+<div class="menu-access-flow"
+     data-menu-access-flow
+     data-employee-id="@Model.TargetEmployeeId"
+     data-username="@Model.TargetUsername"
+     data-code="@Model.TargetEmployeeCode"
+     data-title="@Model.TargetTitle"
+     data-step="@step"
+     data-app-id="@Model.SelectedAppId"
+     data-app-name="@Model.SelectedAppName"
+     data-module-id="@Model.SelectedModuleId"
+     data-module-name="@Model.SelectedModuleName">
+
+    <div class="menu-expand-user">
+        <div class="menu-expand-avatar" aria-hidden="true"><i class="fa-solid fa-user"></i></div>
+        <div class="menu-expand-user-meta">
+            <strong>@Model.TargetTitle</strong>
+            <span>Code @Model.TargetEmployeeCode · @Model.TargetUsername</span>
+        </div>
+    </div>
+
+    <nav class="menu-stepper" aria-label="Menu access steps">
+        <span class="menu-step @(step == "apps" ? "is-active" : (step == "modules" || step == "menus" ? "is-done" : null))">
+            <span class="menu-step-num">1</span> Apps
+        </span>
+        <span class="menu-step-sep" aria-hidden="true"></span>
+        <span class="menu-step @(step == "modules" ? "is-active" : (step == "menus" ? "is-done" : null))">
+            <span class="menu-step-num">2</span> Modules
+        </span>
+        <span class="menu-step-sep" aria-hidden="true"></span>
+        <span class="menu-step @(step == "menus" ? "is-active" : null)">
+            <span class="menu-step-num">3</span> Menus
+        </span>
+    </nav>
+
+    @if (!string.IsNullOrWhiteSpace(Model.Message))
+    {
+        <div class="alert @(Model.IsError ? "alert-error" : "alert-success") u-mb-4">
+            <i class="fa-solid @(Model.IsError ? "fa-triangle-exclamation" : "fa-circle-check")" aria-hidden="true"></i>
+            <div>@Model.Message</div>
+        </div>
+    }
+
+    @if (step == "apps")
+    {
+        <div class="menu-expand-toolbar">
+            <div>
+                <h4 class="menu-expand-section-title">Apps</h4>
+                <p class="menu-expand-section-sub">Please Select App below.</p>
+            </div>
+        </div>
+
+        @if (Model.Apps == null || Model.Apps.Count == 0)
+        {
+            <div class="empty-state">
+                <div class="empty-icon"><i class="fa-regular fa-window-maximize" aria-hidden="true"></i></div>
+                <h3>No apps found</h3>
+                <p>GetAppTypes (type=APP) se koi app return nahi hui.</p>
+            </div>
+        }
+        else
+        {
+            @* Step 1: only APP buttons showing apptypedesc *@
+            <div class="app-btn-list" role="list" aria-label="Apps">
+                @foreach (var app in Model.Apps)
+                {
+                    <button type="button"
+                            class="btn btn-primary app-desc-btn"
+                            role="listitem"
+                            data-select-app
+                            data-app-id="@app.AppTypeId"
+                            data-app-name="@app.AppTypeDesc"
+                            title="@app.AppTypeDesc">
+                        <i class="fa-solid fa-mobile-screen-button" aria-hidden="true"></i>
+                        <span>@app.AppTypeDesc</span>
+                    </button>
+                }
+            </div>
+        }
+    }
+    else if (step == "modules")
+    {
+        <div class="menu-expand-toolbar">
+            <div>
+                <button type="button" class="btn btn-secondary btn-sm menu-back-btn" data-back-apps>
+                    <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+                    Apps
+                </button>
+                <h4 class="menu-expand-section-title u-mt-3">
+                    Modules
+                    @if (!string.IsNullOrWhiteSpace(Model.SelectedAppName))
+                    {
+                        <span class="u-text-muted" style="font-weight:500;font-size:var(--fs-sm);">· @Model.SelectedAppName</span>
+                    }
+                </h4>
+                <p class="menu-expand-section-sub">Is app (apptypeid) ke modules — click karein</p>
+            </div>
+        </div>
+
+        @if (Model.Modules == null || Model.Modules.Count == 0)
+        {
+            <div class="empty-state">
+                <div class="empty-icon"><i class="fa-regular fa-folder-open" aria-hidden="true"></i></div>
+                <h3>No modules found</h3>
+                <p>Is apptypeid ke liye koi module nahi mila.</p>
+            </div>
+        }
+        else
+        {
+            @* Step 2: modules for selected apptypeid — show apptypedesc *@
+            <div class="app-btn-list" role="list" aria-label="Modules">
+                @foreach (var mod in Model.Modules)
+                {
+                    <button type="button"
+                            class="btn btn-secondary app-desc-btn app-desc-btn--module"
+                            role="listitem"
+                            data-select-module
+                            data-module-id="@mod.AppTypeId"
+                            data-module-name="@mod.AppTypeDesc"
+                            data-app-id="@Model.SelectedAppId"
+                            data-app-name="@Model.SelectedAppName"
+                            title="@mod.AppTypeDesc">
+                        <i class="fa-solid fa-cubes" aria-hidden="true"></i>
+                        <span>@mod.AppTypeDesc</span>
+                    </button>
+                }
+            </div>
+        }
+    }
+    else
+    {
+        <div class="menu-expand-toolbar">
+            <div>
+                <button type="button" class="btn btn-secondary btn-sm menu-back-btn" data-back-modules
+                        data-app-id="@Model.SelectedAppId"
+                        data-app-name="@Model.SelectedAppName">
+                    <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+                    Modules
+                </button>
+                <h4 class="menu-expand-section-title u-mt-3">
+                    Menus
+                    @if (!string.IsNullOrWhiteSpace(Model.SelectedModuleName))
+                    {
+                        <span class="u-text-muted" style="font-weight:500;font-size:var(--fs-sm);">· @Model.SelectedModuleName</span>
+                    }
+                </h4>
+                <p class="menu-expand-section-sub">Check a menu to allow access — saves instantly</p>
+            </div>
+            <span class="u-text-muted" data-menu-save-status aria-live="polite"></span>
+        </div>
+
+        <form asp-controller="Admin" asp-action="SaveMenus" method="post" data-menu-access-form>
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="TargetEmployeeId" />
+            <input type="hidden" asp-for="TargetEmployeeCode" />
+            <input type="hidden" asp-for="TargetUsername" />
+            <input type="hidden" asp-for="TargetTitle" />
+            <input type="hidden" asp-for="SelectedAppId" />
+            <input type="hidden" asp-for="SelectedAppName" />
+            <input type="hidden" asp-for="SelectedModuleId" />
+            <input type="hidden" asp-for="SelectedModuleName" />
+
+            @if (Model.Menus == null || Model.Menus.Count == 0)
+            {
+                <div class="empty-state">
+                    <div class="empty-icon"><i class="fa-regular fa-folder-open" aria-hidden="true"></i></div>
+                    <h3>No menus found</h3>
+                    <p>There are no menu items available for this module right now.</p>
+                </div>
+            }
+            else
+            {
+                <ul class="menu-access-list menu-access-list--expand">
+                    @for (var i = 0; i < Model.Menus.Count; i++)
+                    {
+                        var enabled = Model.Menus[i].IsEnable == "1";
+                        var menuName = Model.Menus[i].MenuDesc;
+                        <li>
+                            <input type="hidden" name="Menus[@i].MenuId" value="@Model.Menus[i].MenuId" />
+                            <input type="hidden" name="Menus[@i].MenuDesc" value="@menuName" />
+                            <input type="hidden" name="Menus[@i].MenuIcon" value="@Model.Menus[i].MenuIcon" />
+                            <input type="hidden" name="Menus[@i].IsVisible" value="@Model.Menus[i].IsVisible" />
+                            <input type="hidden"
+                                   name="Menus[@i].IsEnable"
+                                   value="@(enabled ? "1" : "0")"
+                                   data-isenable-value />
+
+                            <label class="menu-access-check">
+                                <input type="checkbox"
+                                       value="1"
+                                       data-menu-toggle
+                                       data-menu-name="@menuName"
+                                       @(enabled ? "checked" : null) />
+                                <span class="menu-access-name">@menuName</span>
+                            </label>
+                        </li>
+                    }
+                </ul>
+            }
+        </form>
+    }
+
+    <div class="menu-expand-footer">
+        <button type="button" class="btn btn-secondary" data-menu-expand-close>
+            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+            Close
+        </button>
+    </div>
+</div>

@@ -1,0 +1,287 @@
+@model AdminHomeViewModel
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "User Management";
+    ViewData["ShowBack"] = false;
+    var total = Model.Users?.Count ?? 0;
+    var active = Model.Users?.Count(u => u.IsActive == "1") ?? 0;
+    var confirmed = Model.Users?.Count(u => u.IsConfirmed == "1") ?? 0;
+    var openMenus = string.Equals(Context.Request.Query["menus"], "1", StringComparison.OrdinalIgnoreCase);
+    var restoreAppId = Context.Request.Query["appId"].ToString();
+    var restoreAppName = Context.Request.Query["appName"].ToString();
+    var restoreModuleId = Context.Request.Query["moduleId"].ToString();
+    var restoreModuleName = Context.Request.Query["moduleName"].ToString();
+}
+
+<div class="page-header page-header--user-mgmt">
+    <div>
+
+        <h1>User Management</h1>
+        @* <p class="u-mb-0">Select a user to review status and run account actions.</p>
+          <ul class="breadcrumb" aria-label="Breadcrumb">
+            <li>Admin</li>
+            <li class="current">User Management</li>
+        </ul>  *@
+        @* <div class="eyebrow">BHP Admin Panel</div> *@
+       
+    </div>
+</div>
+
+<div class="stat-grid">
+    <div class="stat-card kpi-soft">
+        <div class="stat-icon"><i class="fa-solid fa-users" aria-hidden="true"></i></div>
+        <div>
+            <div class="label">Registered users</div>
+            <div class="value">@total</div>
+        </div>
+    </div>
+    <div class="stat-card kpi-soft">
+        <div class="stat-icon success"><i class="fa-solid fa-user-check" aria-hidden="true"></i></div>
+        <div>
+            <div class="label">Active</div>
+            <div class="value">@active</div>
+        </div>
+    </div>
+    <div class="stat-card kpi-soft">
+        <div class="stat-icon info"><i class="fa-solid fa-circle-check" aria-hidden="true"></i></div>
+        <div>
+            <div class="label">Confirmed</div>
+            <div class="value">@confirmed</div>
+        </div>
+    </div>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(Model.Message))
+{
+    <div class="alert @(Model.IsError ? "alert-error" : "alert-success")">
+        <i class="fa-solid @(Model.IsError ? "fa-triangle-exclamation" : "fa-circle-check")" aria-hidden="true"></i>
+        <div>@Model.Message</div>
+    </div>
+    <div class="u-hidden" data-flash-toast data-type="@(Model.IsError ? "error" : "success")" data-title="@(Model.IsError ? "Action failed" : "Success")" data-mode="@(Model.IsError ? "dialog" : "toast")">@Model.Message</div>
+}
+
+<div class="card u-mb-3 user-select-card">
+    <div class="card-header">
+        <div>
+            <h2 class="card-title">Select user</h2>
+            @* <p class="card-subtitle">Name ya employee code type karein — matching users neeche list mein aayenge.</p> *@
+        </div>
+    </div>
+    <form asp-action="SelectUser" method="post" class="user-picker" data-user-picker>
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="employeeCode" id="employeeCode" value="@Model.SelectedEmployeeCode" data-user-code-input />
+
+        <div class="two-col u-mb-2">
+            <div class="form-group u-mb-0">
+                @* <label class="form-label" for="filterByName">Search by name</label> *@
+                <div class="input-with-icon">
+                    <i class="fa-solid fa-user" aria-hidden="true"></i>
+                    <input type="search"
+                           id="filterByName"
+                           class="form-control"
+                           placeholder="e.g. Umair Khan"
+                           data-user-filter-name
+                           autocomplete="off"
+                           spellcheck="false"
+                           aria-controls="userSearchResults" />
+                </div>
+            </div>
+            <div class="form-group u-mb-0">
+                @* <label class="form-label" for="filterByCode">Search by employee code</label> *@
+                <div class="input-with-icon">
+                    <i class="fa-solid fa-hashtag" aria-hidden="true"></i>
+                    <input type="search"
+                           id="filterByCode"
+                           class="form-control"
+                           placeholder="e.g. 6182"
+                           data-user-filter-code
+                           autocomplete="off"
+                           inputmode="numeric"
+                           spellcheck="false"
+                           aria-controls="userSearchResults" />
+                </div>
+            </div>
+        </div>
+
+        <p class="form-help u-mb-3" data-user-filter-count aria-live="polite">Name ya code type karein.</p>
+
+        <ul id="userSearchResults"
+            class="user-suggest-list is-closed"
+            data-user-results
+            role="listbox"
+            aria-label="Matching users">
+            @foreach (var u in Model.Users ?? Enumerable.Empty<RegisteredUserItem>())
+            {
+                var deptLabel = string.IsNullOrWhiteSpace(u.DepartmentDisplay) ? "—" : u.DepartmentDisplay;
+                <li role="option"
+                    class="user-suggest-item is-filtered-out"
+                    data-code="@u.EmployeeCode"
+                    data-name="@u.UserTitle"
+                    data-email="@u.Username"
+                    data-dept="@u.DepartmentDisplay"
+                    tabindex="-1">
+                    <span class="user-suggest-avatar" aria-hidden="true">
+                        @((u.UserTitle?.Trim().Length > 0 ? u.UserTitle.Trim()[0].ToString().ToUpperInvariant() : "?"))
+                    </span>
+                    <span class="user-suggest-meta">
+                        <strong>@u.UserTitle</strong>
+                        <span>Code @u.EmployeeCode · @u.Username</span>
+                        <span class="user-suggest-dept" title="@deptLabel">
+                            <i class="fa-solid fa-building" aria-hidden="true"></i>
+                            @deptLabel
+                        </span>
+                    </span>
+                    <span class="user-suggest-badges">
+                        <span class="badge @(u.IsActive == "1" ? "badge-success" : "badge-neutral")">
+                            @(u.IsActive == "1" ? "Active" : "In-Active")
+                        </span>
+                    </span>
+                </li>
+            }
+        </ul>
+        <div class="user-suggest-empty u-hidden" data-user-empty>
+            <i class="fa-regular fa-face-frown" aria-hidden="true"></i>
+            No users match your search.
+        </div>
+    </form>
+</div>
+
+<div class="card profile-card" data-user-profile>
+    @if (Model.SelectedUser == null)
+    {
+        <div class="empty-state">
+            <div class="empty-icon"><i class="fa-regular fa-user" aria-hidden="true"></i></div>
+            <h3>No user selected</h3>
+            <p>Search by name or employee code above, then pick a user from the results.</p>
+        </div>
+    }
+    else
+    {
+        var u = Model.SelectedUser;
+        <div class="profile-card-head">
+            <div class="profile-card-identity">
+                <div class="profile-card-avatar" aria-hidden="true">
+                    <i class="fa-solid fa-user"></i>
+                </div>
+                <div>
+                    <h2 class="profile-card-name">@u.UserTitle</h2>
+                    <p class="profile-card-subtitle">Employee profile and account controls</p>
+                </div>
+            </div>
+            <div class="profile-card-badges">
+                <span class="status-pill @(u.IsActive == "1" ? "status-pill-success" : "status-pill-neutral")">
+                    <i class="fa-solid fa-circle" aria-hidden="true"></i>
+                    @(u.IsActive == "1" ? "Active" : "In-Active")
+                </span>
+                <span class="status-pill @(u.IsConfirmed == "1" ? "status-pill-info" : "status-pill-warning")">
+                    <i class="fa-solid @(u.IsConfirmed == "1" ? "fa-check" : "fa-clock")" aria-hidden="true"></i>
+                    @(u.IsConfirmed == "1" ? "Confirmed" : "Not Confirmed")
+                </span>
+            </div>
+        </div>
+
+        <div class="profile-card-meta">
+            <div class="profile-meta-item">
+                <span class="profile-meta-icon" aria-hidden="true"><i class="fa-solid fa-id-badge"></i></span>
+                <div class="profile-meta-text">
+                    <span class="label">User Code</span>
+                    <span class="value" title="@u.Code">@u.Code</span>
+                </div>
+            </div>
+            <div class="profile-meta-item profile-meta-item--email">
+                <span class="profile-meta-icon" aria-hidden="true"><i class="fa-solid fa-envelope"></i></span>
+                <div class="profile-meta-text">
+                    <span class="label">Email ID</span>
+                    <span class="value" title="@u.Username">@u.Username</span>
+                </div>
+            </div>
+            <div class="profile-meta-item profile-meta-item--dept">
+                <span class="profile-meta-icon" aria-hidden="true"><i class="fa-solid fa-building"></i></span>
+                <div class="profile-meta-text">
+                    <span class="label">Dept / City</span>
+                    <span class="value" title="@u.Dept">@u.Dept</span>
+                </div>
+            </div>
+            <div class="profile-meta-item">
+                <span class="profile-meta-icon" aria-hidden="true"><i class="fa-solid fa-briefcase"></i></span>
+                <div class="profile-meta-text">
+                    <span class="label">Designation</span>
+                    <span class="value" title="@u.Desg">@u.Desg</span>
+                </div>
+            </div>
+            <div class="profile-meta-item">
+                <span class="profile-meta-icon" aria-hidden="true"><i class="fa-solid fa-user-tag"></i></span>
+                <div class="profile-meta-text">
+                    <span class="label">User Type</span>
+                    <span class="value" title="@u.UserType">@u.UserType</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="profile-card-actions">
+            <h3 class="profile-actions-title">Admin Actions</h3>
+            <div class="action-grid soft-actions u-mb-3">
+                @await Html.PartialAsync("_ActionButton", new AdminActionRequest { Code = u.Code, Username = u.Username, UserType = u.UserType, ActionOf = "CA" })
+                @await Html.PartialAsync("_ActionButton", new AdminActionRequest { Code = u.Code, Username = u.Username, UserType = u.UserType, ActionOf = "AA" })
+                @await Html.PartialAsync("_ActionButton", new AdminActionRequest { Code = u.Code, Username = u.Username, UserType = u.UserType, ActionOf = "DA" })
+                @await Html.PartialAsync("_ActionButton", new AdminActionRequest { Code = u.Code, Username = u.Username, UserType = u.UserType, ActionOf = "RP" })
+                @if (Model.Admin?.IsSuperAdmin == true)
+                {
+                    @await Html.PartialAsync("_ActionButton", new AdminActionRequest { Code = u.Code, Username = u.Username, UserType = u.UserType, ActionOf = "RU" })
+                }
+            </div>
+
+            <button type="button"
+                    class="btn btn-primary btn-menu-access"
+                    data-open-menu-access
+                    data-employee-id="@u.Id"
+                    data-username="@u.Username"
+                    data-code="@u.Code"
+                    data-title="@u.UserTitle"
+                    data-auto-open="@(openMenus ? "true" : "false")"
+                    data-restore-app-id="@restoreAppId"
+                    data-restore-app-name="@restoreAppName"
+                    data-restore-module-id="@restoreModuleId"
+                    data-restore-module-name="@restoreModuleName"
+                    aria-expanded="false"
+                    aria-controls="menuAccessExpand">
+                <i class="fa-solid fa-sliders" aria-hidden="true"></i>
+                <span data-menu-access-label>Manage Menu Access</span>
+                <i class="fa-solid fa-chevron-down btn-menu-access-arrow" aria-hidden="true"></i>
+            </button>
+
+            @* Same-page expand panel — slides open below the button *@
+            <section id="menuAccessExpand"
+                     class="menu-expand"
+                     data-menu-expand
+                     aria-hidden="true"
+                     hidden>
+                <div class="menu-expand-inner">
+                    <header class="menu-expand-header">
+                        <div>
+                            <p class="menu-expand-eyebrow">Menu Access</p>
+                            <h3 id="menuExpandTitle">Menu Access</h3>
+                            @* <p class="menu-expand-lead">Pehle app select karein, phir uske modules — menus toggle save instantly.</p> *@
+                        </div>
+                        <button type="button" class="icon-btn" data-menu-expand-close aria-label="Close menu access">
+                            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                        </button>
+                    </header>
+                    <div class="menu-expand-body" data-menu-expand-body>
+                        <div class="menu-expand-loading">
+                            <div class="spinner" aria-hidden="true"></div>
+                            <p>Loading menu access…</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    }
+</div>
+
+<div class="u-mt-4 u-mb-8 page-bottom-actions">
+    <a class="btn btn-secondary" asp-action="Index">
+        <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
+        Done
+    </a>
+</div>

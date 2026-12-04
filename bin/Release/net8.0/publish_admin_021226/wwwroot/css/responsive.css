@@ -1,0 +1,98 @@
+@media (max-width: 1100px) {
+  .app-shell,
+  .app-shell.is-collapsed {
+    grid-template-columns: 1fr;
+  }
+
+  .app-sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: min(84vw, 280px);
+    transform: translateX(-105%);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .app-sidebar.is-open { transform: translateX(0); }
+
+  .app-sidebar-brand .brand-text,
+  .app-nav a span,
+  .app-sidebar-footer .btn span { display: inline; }
+
+  .mobile-only { display: inline-grid !important; }
+  .desktop-only { display: none !important; }
+}
+
+@media (min-width: 1101px) {
+  .mobile-only { display: none !important; }
+  .app-shell.is-collapsed .app-sidebar-brand .brand-text,
+  .app-shell.is-collapsed .app-nav a span,
+  .app-shell.is-collapsed .app-sidebar-footer .btn-signout span,
+  .app-shell.is-collapsed .user-meta {
+    display: none;
+  }
+
+  .app-shell.is-collapsed .app-nav a,
+  .app-shell.is-collapsed .app-sidebar-footer .btn-signout {
+    justify-content: center;
+    padding-left: 0.65rem;
+    padding-right: 0.65rem;
+  }
+
+  .app-shell.is-collapsed .app-sidebar-brand {
+    justify-content: center;
+    padding: 0 var(--space-2);
+  }
+
+  .app-shell.is-collapsed .app-sidebar-footer {
+    padding: var(--space-3) var(--space-2);
+  }
+
+  .app-shell.is-collapsed .app-sidebar-footer .btn-signout {
+    width: 100%;
+    min-width: 0;
+  }
+}
+
+@media (max-width: 900px) {
+  .auth-shell { grid-template-columns: 1fr; }
+  /* HQ photo panel hides on small screens; the card logo carries the brand. */
+  .auth-visual { display: none; }
+  .auth-panel {
+    min-height: 100vh;
+    background:
+      linear-gradient(160deg, rgba(20, 8, 8, 0.72), rgba(222, 26, 26, 0.45)),
+      url("../images/brand/bh-hq-background.jpg") center / cover no-repeat;
+  }
+  .auth-card {
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(10px);
+  }
+  .topbar-search { min-width: 0; flex: 1; }
+  .two-col { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 720px) {
+  .app-content { padding: var(--space-4); }
+  .app-topbar { padding: 0 var(--space-4); }
+  .user-chip .user-meta { display: none; }
+  .table { min-width: 520px; }
+  .mobile-cards { display: grid; }
+  .hide-on-mobile { display: none !important; }
+  .stat-grid { grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 480px) {
+  .stat-grid { grid-template-columns: 1fr; }
+  .auth-card { padding: var(--space-5); }
+  .btn-row > * { flex-basis: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

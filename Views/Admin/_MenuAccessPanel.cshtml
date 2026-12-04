@@ -1,0 +1,78 @@
+@model MenuAccessViewModel
+
+<div class="menu-expand-user">
+    <div class="menu-expand-avatar" aria-hidden="true"><i class="fa-solid fa-user"></i></div>
+    <div class="menu-expand-user-meta">
+        <strong>@Model.TargetTitle</strong>
+        <span>Code @Model.TargetEmployeeCode · @Model.TargetUsername</span>
+    </div>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(Model.Message))
+{
+    <div class="alert @(Model.IsError ? "alert-error" : "alert-success") u-mb-4">
+        <i class="fa-solid @(Model.IsError ? "fa-triangle-exclamation" : "fa-circle-check")" aria-hidden="true"></i>
+        <div>@Model.Message</div>
+    </div>
+}
+
+<form asp-controller="Admin" asp-action="SaveMenus" method="post" data-menu-access-form>
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="TargetEmployeeId" />
+    <input type="hidden" asp-for="TargetEmployeeCode" />
+    <input type="hidden" asp-for="TargetUsername" />
+    <input type="hidden" asp-for="TargetTitle" />
+
+    <div class="menu-expand-toolbar">
+        <div>
+            <h4 class="menu-expand-section-title">Menus</h4>
+            <p class="menu-expand-section-sub">Toggle to enable or disable — saves instantly after you confirm</p>
+        </div>
+        <span class="u-text-muted" data-menu-save-status aria-live="polite"></span>
+    </div>
+
+    @if (Model.Menus == null || Model.Menus.Count == 0)
+    {
+        <div class="empty-state">
+            <div class="empty-icon"><i class="fa-regular fa-folder-open" aria-hidden="true"></i></div>
+            <h3>No menus found</h3>
+            <p>There are no menu items available for this user right now.</p>
+        </div>
+    }
+    else
+    {
+        <ul class="menu-access-list menu-access-list--expand">
+            @for (var i = 0; i < Model.Menus.Count; i++)
+            {
+                var enabled = Model.Menus[i].IsEnable == "1";
+                var menuName = Model.Menus[i].MenuDesc;
+                <li>
+                    <input type="hidden" name="Menus[@i].MenuId" value="@Model.Menus[i].MenuId" />
+                    <input type="hidden" name="Menus[@i].MenuDesc" value="@menuName" />
+                    <input type="hidden" name="Menus[@i].MenuIcon" value="@Model.Menus[i].MenuIcon" />
+                    <input type="hidden" name="Menus[@i].IsVisible" value="@Model.Menus[i].IsVisible" />
+                    <input type="hidden"
+                           name="Menus[@i].IsEnable"
+                           value="@(enabled ? "1" : "0")"
+                           data-isenable-value />
+
+                    <label class="menu-access-check">
+                        <input type="checkbox"
+                               value="1"
+                               data-menu-toggle
+                               data-menu-name="@menuName"
+                               @(enabled ? "checked" : null) />
+                        <span class="menu-access-name">@menuName</span>
+                    </label>
+                </li>
+            }
+        </ul>
+    }
+
+    <div class="menu-expand-footer">
+        <button type="button" class="btn btn-secondary" data-menu-expand-close>
+            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+            Close
+        </button>
+    </div>
+</form>
