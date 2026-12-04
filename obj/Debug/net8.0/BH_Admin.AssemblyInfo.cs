@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("BH_Admin")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+8f10dcd7e462d385dfd809a50e76cd1752426073")]
 [assembly: System.Reflection.AssemblyProductAttribute("BH_Admin")]
 [assembly: System.Reflection.AssemblyTitleAttribute("BH_Admin")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
